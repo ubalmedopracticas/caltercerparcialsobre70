@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tercer Parcial - Actividades sobre 70</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast notification container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Tercer Parcial - Actividades sobre 70</h1>
+          <p class="text-xs sm:text-sm text-slate-500" id="header-subtitle">CBTA 197 · 40 alumnos · 11 actividades (17 nov – 09 dic 2026) · Solo lectura</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label for="csv-upload" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+          <i data-lucide="upload" class="w-4 h-4 text-slate-500"></i>
+          <span>Cargar CSV</span>
+          <input id="csv-upload" type="file" accept=".csv,text/csv" class="hidden" />
+        </label>
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-500"></i>
+          <span>Exportar CSV</span>
+        </button>
+        <button id="btn-download-html" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition shadow-sm">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Descargar HTML</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- KPI Cards -->
+    <section aria-label="Indicadores principales" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Alumnos mostrados</span>
+          <i data-lucide="users" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <div class="text-2xl font-bold text-slate-900" id="kpi-count">40</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-count-sub">de 40 totales</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Promedio grupal</span>
+          <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div class="text-2xl font-bold text-slate-900" id="kpi-avg">0.0 <span class="text-sm font-normal text-slate-400">/ 70</span></div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-avg-pct">0% de desempeño</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Rango (Mín – Máx)</span>
+          <i data-lucide="arrow-up-down" class="w-4 h-4 text-blue-500"></i>
+        </div>
+        <div class="text-2xl font-bold text-slate-900" id="kpi-range">37 – 70</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-median">Mediana: 0</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Aprobación (≥ 42/70)</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-500"></i>
+        </div>
+        <div class="text-2xl font-bold text-slate-900" id="kpi-pass">0%</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-pass-sub">0 alumnos aprobados</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>En cero / Pendientes</span>
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div class="text-2xl font-bold text-slate-900" id="kpi-missing">0</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-missing-sub">entregas por atender</div>
+      </div>
+    </section>
+
+    <!-- Filters Bar -->
+    <section aria-label="Filtros y búsqueda" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-4">
+          <label for="filter-search" class="block text-xs font-medium text-slate-600 mb-1">Buscar alumno o correo</label>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="filter-search" type="text" placeholder="Ej. Alfredo, García, cbta197..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="md:col-span-3">
+          <label for="filter-tier" class="block text-xs font-medium text-slate-600 mb-1">Nivel de desempeño</label>
+          <select id="filter-tier" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Todos los niveles</option>
+            <option value="excelente">Excelente (63 – 70)</option>
+            <option value="bueno">Bueno (49 – 62)</option>
+            <option value="riesgo">En riesgo (42 – 48)</option>
+            <option value="critico">Crítico (&lt; 42)</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-3">
+          <label for="filter-activity" class="block text-xs font-medium text-slate-600 mb-1">Actividad con faltantes/cero</label>
+          <select id="filter-activity" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Cualquier actividad</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2 flex items-center gap-2">
+          <button id="btn-reset-filters" type="button" class="w-full px-3 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center justify-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Limpiar</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section aria-label="Gráficas de rendimiento" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm lg:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-slate-900">Promedio por Actividad (0 – 100)</h2>
+            <p class="text-xs text-slate-500">Calculado sobre los alumnos filtrados actualmente</p>
+          </div>
+        </div>
+        <div class="relative h-72">
+          <canvas id="chart-activities"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-semibold text-slate-900">Distribución del Grupo</h2>
+          <p class="text-xs text-slate-500">Clasificación según puntaje sobre 70</p>
+        </div>
+        <div class="relative h-72">
+          <canvas id="chart-distribution"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Tabs -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="border-b border-slate-200 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+        <div class="flex items-center gap-1 -mb-px overflow-x-auto" role="tablist">
+          <button type="button" data-tab="tabla" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="table" class="w-4 h-4"></i>
+            <span>Matriz de Calificaciones</span>
+          </button>
+          <button type="button" data-tab="tarjetas" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>Tarjetas de Alumnos</span>
+          </button>
+          <button type="button" data-tab="actividades" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+            <span>Análisis por Actividad</span>
+          </button>
+        </div>
+
+        <div class="py-2 text-xs text-slate-500 hidden sm:block">
+          Haz clic en un alumno para ver su desglose detallado
+        </div>
+      </div>
+
+      <!-- Tab 1: Matrix Table -->
+      <div id="panel-tabla" class="tab-panel">
+        <div class="table-scroll overflow-x-auto max-h-[600px]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700 sticky top-0 z-20 shadow-sm">
+              <tr id="matrix-thead-row">
+                <!-- Populated by JS -->
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-200 bg-white">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="empty-state-tabla" class="hidden py-12 text-center text-slate-500">
+          <i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i>
+          <p class="text-sm font-medium text-slate-700">No se encontraron alumnos con esos filtros</p>
+          <p class="text-xs text-slate-500 mt-1">Intenta ajustar la búsqueda o limpiar los filtros.</p>
+        </div>
+      </div>
+
+      <!-- Tab 2: Student Cards -->
+      <div id="panel-tarjetas" class="tab-panel hidden p-4 sm:p-6">
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <!-- Populated by JS -->
+        </div>
+        <div id="empty-state-cards" class="hidden py-12 text-center text-slate-500">
+          <i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i>
+          <p class="text-sm font-medium text-slate-700">No hay alumnos para mostrar</p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Activity Analysis -->
+      <div id="panel-actividades" class="tab-panel hidden p-4 sm:p-6">
+        <div id="activities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Student Detail Modal (Read-only) -->
+  <div id="student-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-student-name">
+    <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modal-avatar" class="w-11 h-11 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shrink-0">AA</div>
+          <div class="min-w-0">
+            <h3 id="modal-student-name" class="text-base sm:text-lg font-bold text-slate-900 truncate">Nombre del Alumno</h3>
+            <p id="modal-student-email" class="text-xs text-slate-500 truncate">correo@cbta197.net</p>
+          </div>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition" aria-label="Cerrar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Score summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-indigo-50 rounded-xl p-3.5 border border-indigo-200">
+            <div class="text-xs text-indigo-700 font-medium">Total sobre 70 (Excel)</div>
+            <div class="text-2xl font-bold text-indigo-900 mt-0.5"><span id="modal-orig-total">0</span> <span class="text-sm font-normal text-indigo-500">/ 70</span></div>
+            <div class="text-[11px] text-indigo-600 mt-0.5">Valor exacto: <span id="modal-exact-total">0.00</span></div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <div class="text-xs text-slate-500 font-medium">Promedio en Actividades</div>
+            <div class="text-2xl font-bold text-slate-900 mt-0.5"><span id="modal-avg-pct">0</span>%</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="modal-tier-label">Nivel</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <div class="text-xs text-slate-500 font-medium">Estado de Entregas</div>
+            <div class="text-2xl font-bold text-slate-900 mt-0.5"><span id="modal-delivered-count">0</span> <span class="text-sm font-normal text-slate-400">/ 11</span></div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="modal-missing-note">Sin pendientes</div>
+          </div>
+        </div>
+
+        <!-- Comparison chart -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="mb-2">
+            <h4 class="text-sm font-semibold text-slate-800">Comparativa: Alumno vs. Promedio del Grupo</h4>
+          </div>
+          <div class="relative h-60">
+            <canvas id="chart-student-detail"></canvas>
+          </div>
+        </div>
+
+        <!-- Read-only activities list -->
+        <div>
+          <h4 class="text-sm font-semibold text-slate-800 mb-2">Calificaciones Registradas por Actividad (0 – 100)</h4>
+          <div id="modal-activities-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT DATASET FROM ACTIVIDADES SOBRE 70.xlsx (NO GRADES MODIFIED)
+    // =========================================================================
+    const INITIAL_ACTIVITIES = [
+      { index: 0, name: "ACTIVIDAD AUTONOMA INFOGRAFIA O RESENTACION Y LINEA DE TIEMPO", shortName: "Infografía / Línea Tiempo", date: "17-nov-26" },
+      { index: 1, name: "ACTIVIDAD AUONOMA: TRABAJO CON LA CONSOLA DE JAVASCRIPT", shortName: "Consola JS", date: "19-nov-26" },
+      { index: 2, name: "ACTIVIDAD AUTONOMA: VARIABLES Y TIPOS DE DATOS, OPERADORES RELACIONALES Y ESTRUCTURAS DE CONTROL", shortName: "Variables y Control", date: "27-nov-26" },
+      { index: 3, name: "MINIQUIZ: JAVASCRIPT DESDE CERO", shortName: "Miniquiz JS", date: "01-dic-26" },
+      { index: 4, name: "QUIZ DE REPASO TIPOS DE DATOS, VARIABLES, CONDICIONALES Y CICLOS", shortName: "Quiz Repaso", date: "01-dic-26" },
+      { index: 5, name: "ACTIVIDAD AUTONOMA: INTEGRAR JAVASCRIPT A HTML Y CSS", shortName: "Integrar JS a HTML/CSS", date: "02-dic-26" },
+      { index: 6, name: "CRUCIGRAMA CUADROS DE DIALOGO", shortName: "Crucigrama Diálogos", date: "02-dic-26" },
+      { index: 7, name: "ACTIVIDAD AUTONOMA FORMULARIOS JAVASCRIPT", shortName: "Formularios JS", date: "03-dic-26" },
+      { index: 8, name: "ACTIVIDAD AUTONOMA CUADROS DE DIALOGO", shortName: "Cuadros de Diálogo", date: "04-dic-26" },
+      { index: 9, name: "QUIZ FORMULARIOS EN JAVASCRIPT", shortName: "Quiz Formularios", date: "04-dic-26" },
+      { index: 10, name: "PROPUESTA DE PROYECTO FINAL Y PLAEACION GRAFICA DE GANTT", shortName: "Proyecto Final / Gantt", date: "09-dic-26" }
+    ];
+
+    const INITIAL_STUDENTS = [
+      { id: 1, lastName: "AMARILLAS ALMADA", firstName: "ALFREDO", email: "alfredoamarillas@cbta197.net", scores: [100,100,100,90,90,100,100,100,100,100,100], total70: 69, total70Exact: 68.73 },
+      { id: 2, lastName: "SALAZAR CASTRO", firstName: "ANEL MICHELL", email: "anelsalazar@cbta197.net", scores: [100,0,0,70,70,80,0,100,90,0,70], total70: 37, total70Exact: 36.91 },
+      { id: 3, lastName: "SAUCEDA BERNAL", firstName: "ANGEL URIEL", email: "angelsaucedab@cbta197.net", scores: [100,90,100,90,90,100,100,100,100,93,null], total70: 67, total70Exact: 67.41 },
+      { id: 4, lastName: "MENESES MONTIJO", firstName: "ANNYA YARETHZI", email: "annyameneses@cbta197.net", scores: [100,90,100,100,100,100,100,100,100,100,100], total70: 69, total70Exact: 69.36 },
+      { id: 5, lastName: "ALVAREZ OLIVARRA", firstName: "ARIATHNA BETZABE", email: "ariathnaalvarez@cbta197.net", scores: [100,90,100,60,70,60,93,100,80,80,100], total70: 59, total70Exact: 59.37 },
+      { id: 6, lastName: "OLIVA MARTINEZ", firstName: "AYLIN ALEXIA", email: "aylinoliva@cbta197.net", scores: [100,90,100,0,80,90,86,100,100,73,100], total70: 58, total70Exact: 58.48 },
+      { id: 7, lastName: "ESQUER VALENZUELA", firstName: "BRAYAN JESUS", email: "brayanesquer@cbta197.net", scores: [100,100,60,100,100,90,100,100,90,100,100], total70: 66, total70Exact: 66.18 },
+      { id: 8, lastName: "ZEPEDA ALVAREZ", firstName: "CARLOS ISAAC", email: "carloszepeda@cbta197.net", scores: [100,50,0,50,70,85,100,100,70,60,70], total70: 48, total70Exact: 48.05 },
+      { id: 9, lastName: "GARCIA ROJAS", firstName: "DANIELA", email: "danielagarciar@cbta197.net", scores: [100,90,100,100,100,100,93,100,100,100,100], total70: 69, total70Exact: 68.92 },
+      { id: 10, lastName: "OCHOA GALVEZ", firstName: "DANIELL ALELY", email: "daniellochoa@cbta197.net", scores: [100,90,100,100,100,100,93,100,100,100,100], total70: 69, total70Exact: 68.92 },
+      { id: 11, lastName: "VALDEZ LUJAN", firstName: "DIANA MARIA", email: "dianavaldez@cbta197.net", scores: [100,90,100,70,50,100,100,100,100,80,100], total70: 63, total70Exact: 63.00 },
+      { id: 12, lastName: "GASTELUM FRANCO", firstName: "DIEGO ALEJANDRO", email: "diegogastelumf@cbta197.net", scores: [100,85,100,80,70,90,100,100,20,100,90], total70: 60, total70Exact: 59.50 },
+      { id: 13, lastName: "ARZOLA SOTO", firstName: "EDUARDO ALBERTO", email: "eduardoarzola@cbta197.net", scores: [100,100,100,100,100,90,100,100,0,100,100], total70: 63, total70Exact: 63.00 },
+      { id: 14, lastName: "GARATUZA HERNANDEZ", firstName: "EMILIANO", email: "emilianogaratuza@cbta197.net", scores: [100,100,100,100,90,100,86,100,100,100,100], total70: 68, total70Exact: 68.47 },
+      { id: 15, lastName: "HERNANDEZ OLEA", firstName: "EMILIANO", email: "emilianohernandez@cbta197.net", scores: [100,90,100,100,80,100,86,100,100,100,null], total70: 67, total70Exact: 66.92 },
+      { id: 16, lastName: "ARGÜELLES APODACA", firstName: "EMILY YORLEI", email: "emilyarguelles@cbta197.net", scores: [100,90,100,70,50,80,86,100,0,87,100], total70: 55, total70Exact: 54.92 },
+      { id: 17, lastName: "MORENO VILLANUEVA", firstName: "FRANCISCO YAHIR", email: "franciscomorenov@cbta197.net", scores: [100,0,100,100,70,70,0,100,100,87,80], total70: 51, total70Exact: 51.35 },
+      { id: 18, lastName: "BENITEZ MEDINA", firstName: "ISMAEL", email: "ismaelbenitez@cbta197.net", scores: [100,0,100,100,80,100,100,100,100,100,100], total70: 62, total70Exact: 62.36 },
+      { id: 19, lastName: "RABAGO SALINAS", firstName: "JESUS ROBERTO", email: "jesusrabago@cbta197.net", scores: [100,90,60,100,80,100,100,100,100,80,null], total70: 64, total70Exact: 63.70 },
+      { id: 20, lastName: "LARA LEYVA", firstName: "JOAN ERNESTO", email: "joanlara@cbta197.net", scores: [100,90,100,100,100,100,100,100,100,100,100], total70: 69, total70Exact: 69.36 },
+      { id: 21, lastName: "VALENZUELA DE LA VEGA", firstName: "JORGE ADRIAN", email: "jorgevalenzuela@cbta197.net", scores: [100,80,100,100,100,100,100,100,70,100,80], total70: 66, total70Exact: 65.55 },
+      { id: 22, lastName: "ELIOPULOS MONTAÑO", firstName: "JORGE EMILIANO", email: "jorgeeliopulos@cbta197.net", scores: [100,90,100,90,80,95,93,100,100,100,70], total70: 65, total70Exact: 64.78 },
+      { id: 23, lastName: "JIMENEZ CAMPOA", firstName: "JUAN CARLOS", email: "juanjimenez@cbta197.net", scores: [100,85,100,100,90,100,100,100,100,100,100], total70: 68, total70Exact: 68.41 },
+      { id: 24, lastName: "DOMINGUEZ LEYVA", firstName: "JUAN EDUARDO", email: "juandominguezl@cbta197.net", scores: [100,90,100,80,80,90,100,100,90,93,100], total70: 65, total70Exact: 65.10 },
+      { id: 25, lastName: "GUTIÉRREZ CORONA", firstName: "JUAN LUIS", email: "juangutierrez@cbta197.net", scores: [100,95,100,100,80,90,100,100,95,100,90], total70: 67, total70Exact: 66.82 },
+      { id: 26, lastName: "NUÑEZ BERNAL", firstName: "JUAN MANUEL", email: "juannunez@cbta197.net", scores: [100,90,100,100,70,90,100,100,95,0,100], total70: 60, total70Exact: 60.14 },
+      { id: 27, lastName: "CORRAL CASTILLO", firstName: "KENNETH ALEXANDER", email: "kennethcorral@cbta197.net", scores: [100,100,100,100,100,100,100,100,100,87,100], total70: 69, total70Exact: 69.17 },
+      { id: 28, lastName: "COTA NUÑEZ", firstName: "KEVIN", email: "kevincota@cbta197.net", scores: [100,30,100,80,50,100,93,100,90,80,100], total70: 59, total70Exact: 58.74 },
+      { id: 29, lastName: "HERRERA MORENO", firstName: "KRISTHIAN ABDIEL", email: "kristhianherrera@cbta197.net", scores: [100,40,100,100,100,100,100,100,95,80,100], total70: 65, total70Exact: 64.59 },
+      { id: 30, lastName: "QUESNEY ESPINOZA", firstName: "LESLIE", email: "lesliequesney@cbta197.net", scores: [100,0,0,90,40,0,0,100,80,93,100], total70: 38, total70Exact: 38.37 },
+      { id: 31, lastName: "MACHADO BELTRAN", firstName: "LILIA PAULINA", email: "liliamachado@cbta197.net", scores: [100,95,100,80,80,100,100,100,90,93,100], total70: 66, total70Exact: 66.05 },
+      { id: 32, lastName: "DUARTE RIOS", firstName: "LUIS FRANCISCO", email: "luisduarte@cbta197.net", scores: [100,95,100,90,90,100,93,100,100,100,100], total70: 68, total70Exact: 67.96 },
+      { id: 33, lastName: "RAMIREZ VAZQUEZ", firstName: "LUIS RUBEN", email: "luisramirez@cbta197.net", scores: [100,100,100,100,100,100,100,100,100,100,100], total70: 70, total70Exact: 70.00 },
+      { id: 34, lastName: "MEDRANO QUINTERO", firstName: "MARIA CRISTINA", email: "mariamedrano@cbta197.net", scores: [100,90,100,0,90,0,0,0,80,93,100], total70: 42, total70Exact: 41.55 },
+      { id: 35, lastName: "DOMINGUEZ FELIX", firstName: "MAURO DAMIAN", email: "maurodominguez@cbta197.net", scores: [100,0,100,80,70,100,93,100,90,87,70], total70: 57, total70Exact: 56.64 },
+      { id: 36, lastName: "CUEVAS MARTINEZ", firstName: "MIGUEL ANTONIO", email: "miguelcuevas@cbta197.net", scores: [100,90,100,100,70,80,93,100,90,87,80], total70: 63, total70Exact: 63.00 },
+      { id: 37, lastName: "GARCIA CAMACHO", firstName: "MIGUEL ARMANDO", email: "miguelgarcia@cbta197.net", scores: [100,90,100,100,0,90,100,100,90,100,100], total70: 62, total70Exact: 61.73 },
+      { id: 38, lastName: "RIOS CAMPOS", firstName: "ORLANDO ADRIEL", email: "orlandorios@cbta197.net", scores: [100,100,100,100,100,100,86,100,100,100,100], total70: 69, total70Exact: 69.11 },
+      { id: 39, lastName: "PERAZA MARTINEZ", firstName: "REGINA VALERIA", email: "reginaperazam@cbta197.net", scores: [100,0,100,100,80,100,100,100,100,100,100], total70: 62, total70Exact: 62.36 },
+      { id: 40, lastName: "PERAL JIMENEZ", firstName: "VALERIA GUADALUPE", email: "valeriaperal@cbta197.net", scores: [100,100,100,80,20,80,100,0,100,0,100], total70: 50, total70Exact: 49.64 }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activities: structuredClone(INITIAL_ACTIVITIES),
+      students: structuredClone(INITIAL_STUDENTS),
+      filters: {
+        search: "",
+        tier: "all",
+        activityMissing: "all"
+      },
+      sort: {
+        key: "name",
+        dir: "asc"
+      },
+      activeTab: "tabla",
+      selectedStudentId: null
+    };
+
+    let activitiesChart = null;
+    let distributionChart = null;
+    let studentDetailChart = null;
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function getTier(total70) {
+      if (total70 >= 63) return { key: "excelente", label: "Excelente", badge: "bg-emerald-100 text-emerald-800 border-emerald-200", bar: "bg-emerald-500" };
+      if (total70 >= 49) return { key: "bueno", label: "Bueno", badge: "bg-blue-100 text-blue-800 border-blue-200", bar: "bg-blue-500" };
+      if (total70 >= 42) return { key: "riesgo", label: "En riesgo", badge: "bg-amber-100 text-amber-800 border-amber-200", bar: "bg-amber-500" };
+      return { key: "critico", label: "Crítico", badge: "bg-rose-100 text-rose-800 border-rose-200", bar: "bg-rose-500" };
+    }
+
+    function getScoreCellClass(score) {
+      if (score === null || score === undefined) return "bg-slate-100 text-slate-400 italic";
+      if (score >= 90) return "bg-emerald-50 text-emerald-800 font-medium";
+      if (score >= 70) return "bg-blue-50 text-blue-800";
+      if (score > 0) return "bg-amber-50 text-amber-800 font-medium";
+      return "bg-rose-50 text-rose-700 font-semibold";
+    }
+
+    function getInitials(firstName, lastName) {
+      const f = (firstName || "").trim()[0] || "";
+      const l = (lastName || "").trim()[0] || "";
+      return (f + l).toUpperCase();
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const color = type === "success" ? "bg-emerald-600" : type === "error" ? "bg-rose-600" : "bg-slate-800";
+      toast.className = `${color} text-white text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-lg pointer-events-auto transition-opacity duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function getFilteredStudents() {
+      const q = state.filters.search.trim().toLowerCase();
+      const tier = state.filters.tier;
+      const actIdx = state.filters.activityMissing;
+
+      const filtered = state.students.filter(s => {
+        if (q) {
+          const hay = `${s.lastName} ${s.firstName} ${s.email}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (tier !== "all") {
+          if (getTier(s.total70).key !== tier) return false;
+        }
+        if (actIdx !== "all") {
+          const idx = Number(actIdx);
+          const sc = s.scores[idx];
+          if (sc !== null && sc !== 0) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sort.key === "original") return a.id - b.id;
+        const dir = state.sort.dir === "asc" ? 1 : -1;
+        if (state.sort.key === "name") {
+          const na = `${a.lastName} ${a.firstName}`;
+          const nb = `${b.lastName} ${b.firstName}`;
+          return na.localeCompare(nb, "es") * dir;
+        }
+        if (state.sort.key === "total70") {
+          return (a.total70Exact - b.total70Exact) * dir;
+        }
+        const idx = Number(state.sort.key);
+        const va = a.scores[idx] === null ? -1 : a.scores[idx];
+        const vb = b.scores[idx] === null ? -1 : b.scores[idx];
+        return (va - vb) * dir;
+      });
+
+      return filtered;
+    }
+
+    function computeGroupActivityAverages(studentsList) {
+      return state.activities.map((act, idx) => {
+        const vals = studentsList.map(s => s.scores[idx]).filter(v => v !== null && !Number.isNaN(v));
+        if (vals.length === 0) return 0;
+        const sum = vals.reduce((acc, v) => acc + v, 0);
+        return Number((sum / vals.length).toFixed(1));
+      });
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function populateActivityFilter() {
+      const sel = document.getElementById("filter-activity");
+      const current = sel.value;
+      sel.innerHTML = `<option value="all">Cualquier actividad</option>`;
+      state.activities.forEach(act => {
+        const opt = document.createElement("option");
+        opt.value = String(act.index);
+        opt.textContent = `${act.index + 1}. ${act.shortName} (${act.date})`;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === current)) {
+        sel.value = current;
+      }
+    }
+
+    function renderKPIs(filtered) {
+      const count = filtered.length;
+      document.getElementById("kpi-count").textContent = count;
+      document.getElementById("kpi-count-sub").textContent = `de ${state.students.length} totales`;
+
+      if (count === 0) {
+        document.getElementById("kpi-avg").innerHTML = `0.0 <span class="text-sm font-normal text-slate-400">/ 70</span>`;
+        document.getElementById("kpi-avg-pct").textContent = "0% de desempeño";
+        document.getElementById("kpi-range").textContent = "—";
+        document.getElementById("kpi-median").textContent = "Mediana: —";
+        document.getElementById("kpi-pass").textContent = "0%";
+        document.getElementById("kpi-pass-sub").textContent = "0 alumnos aprobados";
+        document.getElementById("kpi-missing").textContent = "0";
+        return;
+      }
+
+      const totals = filtered.map(s => s.total70);
+      const sum = totals.reduce((a, b) => a + b, 0);
+      const avg = sum / count;
+      const pct = (avg / 70) * 100;
+      const min = Math.min(...totals);
+      const max = Math.max(...totals);
+
+      const sortedTotals = [...totals].sort((a, b) => a - b);
+      const mid = Math.floor(sortedTotals.length / 2);
+      const median = sortedTotals.length % 2 !== 0
+        ? sortedTotals[mid]
+        : ((sortedTotals[mid - 1] + sortedTotals[mid]) / 2).toFixed(1);
+
+      const passed = totals.filter(t => t >= 42).length;
+      const passRate = ((passed / count) * 100).toFixed(0);
+
+      let missingOrZero = 0;
+      filtered.forEach(s => {
+        s.scores.forEach(sc => {
+          if (sc === null || sc === 0) missingOrZero++;
+        });
+      });
+
+      document.getElementById("kpi-avg").innerHTML = `${avg.toFixed(1)} <span class="text-sm font-normal text-slate-400">/ 70</span>`;
+      document.getElementById("kpi-avg-pct").textContent = `${pct.toFixed(1)}% de desempeño`;
+      document.getElementById("kpi-range").textContent = `${min} – ${max}`;
+      document.getElementById("kpi-median").textContent = `Mediana: ${median}`;
+      document.getElementById("kpi-pass").textContent = `${passRate}%`;
+      document.getElementById("kpi-pass-sub").textContent = `${passed} de ${count} alumnos`;
+      document.getElementById("kpi-missing").textContent = missingOrZero;
+    }
+
+    function renderCharts(filtered) {
+      const avgs = computeGroupActivityAverages(filtered);
+      const labels = state.activities.map((a, i) => `${i + 1}. ${a.shortName}`);
+
+      const ctxAct = document.getElementById("chart-activities").getContext("2d");
+      if (activitiesChart) activitiesChart.destroy();
+      activitiesChart = new Chart(ctxAct, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Promedio (0–100)",
+            data: avgs,
+            backgroundColor: avgs.map(v => v >= 90 ? "rgba(16, 185, 129, 0.8)" : v >= 75 ? "rgba(79, 70, 229, 0.8)" : "rgba(245, 158, 11, 0.85)"),
+            borderRadius: 6,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return `${state.activities[idx].name} (${state.activities[idx].date})`;
+                },
+                label: (item) => `Promedio: ${item.raw} / 100`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: "#f1f5f9" },
+              ticks: { font: { size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10 }, maxRotation: 35, minRotation: 20 }
+            }
+          }
+        }
+      });
+
+      const counts = { excelente: 0, bueno: 0, riesgo: 0, critico: 0 };
+      filtered.forEach(s => {
+        counts[getTier(s.total70).key]++;
+      });
+
+      const ctxDist = document.getElementById("chart-distribution").getContext("2d");
+      if (distributionChart) distributionChart.destroy();
+      distributionChart = new Chart(ctxDist, {
+        type: "doughnut",
+        data: {
+          labels: [
+            `Excelente (63–70): ${counts.excelente}`,
+            `Bueno (49–62): ${counts.bueno}`,
+            `En riesgo (42–48): ${counts.riesgo}`,
+            `Crítico (<42): ${counts.critico}`
+          ],
+          datasets: [{
+            data: [counts.excelente, counts.bueno, counts.riesgo, counts.critico],
+            backgroundColor: ["#10b981", "#3b82f6", "#f59e0b", "#f43f5e"],
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { boxWidth: 12, padding: 12, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMatrixTable(filtered) {
+      const theadRow = document.getElementById("matrix-thead-row");
+      const tbody = document.getElementById("matrix-tbody");
+      const emptyEl = document.getElementById("empty-state-tabla");
+
+      const sortIcon = (key) => {
+        if (state.sort.key !== key) return "↕";
+        return state.sort.dir === "asc" ? "↑" : "↓";
+      };
+
+      let thHtml = `
+        <th data-sort="name" class="sticky left-0 z-30 bg-slate-100 px-3 py-3 font-semibold border-b border-r border-slate-200 cursor-pointer hover:bg-slate-200/70 min-w-[210px] select-none">
+          <div class="flex items-center justify-between gap-1">
+            <span>Alumno</span>
+            <span class="text-slate-400 text-xs">${sortIcon("name")}</span>
+          </div>
+        </th>
+      `;
+
+      state.activities.forEach(act => {
+        thHtml += `
+          <th data-sort="${act.index}" title="${act.name} (${act.date})" class="px-2.5 py-2 font-semibold border-b border-slate-200 cursor-pointer hover:bg-slate-200/70 text-center min-w-[92px] select-none">
+            <div class="leading-tight">${act.index + 1}. ${act.shortName}</div>
+            <div class="text-[10px] font-normal text-slate-500 mt-0.5">${act.date} ${sortIcon(act.index)}</div>
+          </th>
+        `;
+      });
+
+      thHtml += `
+        <th data-sort="total70" class="sticky right-0 z-30 bg-slate-100 px-3 py-3 font-bold border-b border-l border-slate-200 cursor-pointer hover:bg-slate-200/70 text-center min-w-[95px] select-none">
+          <div class="flex items-center justify-center gap-1">
+            <span>Total /70</span>
+            <span class="text-slate-500 text-xs">${sortIcon("total70")}</span>
+          </div>
+        </th>
+      `;
+      theadRow.innerHTML = thHtml;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      tbody.innerHTML = filtered.map(s => {
+        const tier = getTier(s.total70);
+        const cells = s.scores.map(sc => {
+          const cls = getScoreCellClass(sc);
+          const txt = sc === null ? "S/E" : sc;
+          return `<td class="px-2 py-2.5 text-center border-r border-slate-100 ${cls}">${txt}</td>`;
+        }).join("");
+
+        return `
+          <tr data-student-id="${s.id}" class="hover:bg-indigo-50/40 cursor-pointer transition-colors group">
+            <td class="sticky left-0 z-10 bg-white group-hover:bg-indigo-50/70 px-3 py-2.5 border-r border-slate-200">
+              <div class="font-semibold text-slate-900 text-xs sm:text-sm leading-tight">${s.lastName}</div>
+              <div class="text-xs text-slate-500">${s.firstName}</div>
+            </td>
+            ${cells}
+            <td title="Exacto: ${s.total70Exact.toFixed(2)}" class="sticky right-0 z-10 bg-white group-hover:bg-indigo-50/70 px-3 py-2.5 text-center border-l border-slate-200">
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold border ${tier.badge}">${s.total70}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCards(filtered) {
+      const grid = document.getElementById("cards-grid");
+      const emptyEl = document.getElementById("empty-state-cards");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(s => {
+        const tier = getTier(s.total70);
+        const pct = Math.min(100, Math.round((s.total70 / 70) * 100));
+        const completed = s.scores.filter(v => v !== null && v > 0).length;
+        const zeros = s.scores.filter(v => v === 0).length;
+        const pending = s.scores.filter(v => v === null).length;
+
+        return `
+          <button type="button" data-student-id="${s.id}" class="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                  ${getInitials(s.firstName, s.lastName)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 truncate">${s.firstName} ${s.lastName}</div>
+                  <div class="text-xs text-slate-500 truncate">${s.email}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${tier.badge}">${tier.label}</span>
+            </div>
+
+            <div class="w-full">
+              <div class="flex items-baseline justify-between text-xs mb-1">
+                <span class="text-slate-500 font-medium">Puntaje sobre 70</span>
+                <span class="font-bold text-slate-900">${s.total70} / 70 (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${tier.bar} rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100 w-full">
+              <span>${completed}/${state.activities.length} entregadas (&gt;0)</span>
+              <span>${zeros > 0 ? `${zeros} en cero` : pending > 0 ? `${pending} sin entregar` : "Al corriente"}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderActivitiesAnalysis(filtered) {
+      const grid = document.getElementById("activities-grid");
+      const avgs = computeGroupActivityAverages(filtered);
+
+      grid.innerHTML = state.activities.map((act, idx) => {
+        const vals = filtered.map(s => s.scores[idx]);
+        const valid = vals.filter(v => v !== null);
+        const perfect = valid.filter(v => v === 100).length;
+        const zeros = valid.filter(v => v === 0).length;
+        const missing = vals.filter(v => v === null).length;
+        const avg = avgs[idx];
+        const barColor = avg >= 90 ? "bg-emerald-500" : avg >= 75 ? "bg-indigo-500" : "bg-amber-500";
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-white flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Actividad ${idx + 1}</span>
+                <span class="text-xs text-slate-500">${act.date}</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 leading-snug">${act.name}</h3>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-500">Promedio del subgrupo</span>
+                <span class="font-bold text-slate-900">${avg} / 100</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full" style="width: ${Math.min(100, avg)}%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center text-xs">
+              <div class="bg-emerald-50 rounded-lg py-1.5 px-2">
+                <div class="font-bold text-emerald-700">${perfect}</div>
+                <div class="text-[11px] text-emerald-600">Con 100</div>
+              </div>
+              <div class="bg-rose-50 rounded-lg py-1.5 px-2">
+                <div class="font-bold text-rose-700">${zeros}</div>
+                <div class="text-[11px] text-rose-600">En cero</div>
+              </div>
+              <div class="bg-slate-100 rounded-lg py-1.5 px-2">
+                <div class="font-bold text-slate-700">${missing}</div>
+                <div class="text-[11px] text-slate-500">Sin entregar</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      const filtered = getFilteredStudents();
+      renderKPIs(filtered);
+      renderCharts(filtered);
+      renderMatrixTable(filtered);
+      renderCards(filtered);
+      renderActivitiesAnalysis(filtered);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. STUDENT DETAIL MODAL (READ-ONLY)
+    // =========================================================================
+    function openStudentModal(studentId) {
+      const student = state.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      state.selectedStudentId = studentId;
+      const tier = getTier(student.total70);
+
+      document.getElementById("modal-avatar").textContent = getInitials(student.firstName, student.lastName);
+      document.getElementById("modal-student-name").textContent = `${student.firstName} ${student.lastName}`;
+      document.getElementById("modal-student-email").textContent = student.email;
+      document.getElementById("modal-orig-total").textContent = student.total70;
+      document.getElementById("modal-exact-total").textContent = student.total70Exact.toFixed(2);
+
+      const validScores = student.scores.filter(v => v !== null);
+      const sum = validScores.reduce((a, b) => a + b, 0);
+      const avgPct = validScores.length > 0 ? sum / validScores.length : 0;
+      const zeros = validScores.filter(v => v === 0).length;
+      const pending = student.scores.filter(v => v === null).length;
+
+      document.getElementById("modal-avg-pct").textContent = avgPct.toFixed(1);
+      document.getElementById("modal-tier-label").textContent = `Nivel: ${tier.label}`;
+      document.getElementById("modal-delivered-count").textContent = validScores.length;
+      document.getElementById("modal-missing-note").textContent =
+        zeros > 0 || pending > 0
+          ? `${zeros} en cero · ${pending} sin entregar`
+          : "Todas entregadas";
+
+      const groupAvgs = computeGroupActivityAverages(state.students);
+      const ctx = document.getElementById("chart-student-detail").getContext("2d");
+      if (studentDetailChart) studentDetailChart.destroy();
+      studentDetailChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: state.activities.map((a, i) => `${i + 1}. ${a.shortName}`),
+          datasets: [
+            {
+              label: "Calificación del Alumno",
+              data: student.scores.map(v => v === null ? 0 : v),
+              backgroundColor: "rgba(79, 70, 229, 0.85)",
+              borderRadius: 4
+            },
+            {
+              label: "Promedio del Grupo",
+              data: groupAvgs,
+              backgroundColor: "rgba(148, 163, 184, 0.55)",
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100 },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      const listEl = document.getElementById("modal-activities-list");
+      listEl.innerHTML = state.activities.map((act, idx) => {
+        const val = student.scores[idx];
+        const badgeClass = getScoreCellClass(val);
+        const label = val === null ? "Sin entregar" : `${val} / 100`;
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-slate-800 truncate">${idx + 1}. ${act.name}</div>
+              <div class="text-[11px] text-slate-500">Fecha: ${act.date} · Promedio grupal: ${groupAvgs[idx]}</div>
+            </div>
+            <span class="px-3 py-1 rounded-md text-xs font-semibold border border-slate-200 shrink-0 ${badgeClass}">${label}</span>
+          </div>
+        `;
+      }).join("");
+
+      const modal = document.getElementById("student-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById("student-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.selectedStudentId = null;
+    }
+
+    // =========================================================================
+    // 6. CSV IMPORT & EXPORT
+    // =========================================================================
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function handleCSVUpload(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 3) throw new Error("El archivo CSV no tiene suficientes filas.");
+
+          const headers = parseCSVLine(lines[0]);
+          const dates = parseCSVLine(lines[1]);
+
+          const actCount = headers.length - 4;
+          if (actCount < 1) throw new Error("Formato de columnas no reconocido.");
+
+          const newActivities = [];
+          for (let i = 0; i < actCount; i++) {
+            const fullName = headers[3 + i] || `Actividad ${i + 1}`;
+            const shortName = fullName.length > 26 ? fullName.slice(0, 24).trim() + "…" : fullName;
+            newActivities.push({
+              index: i,
+              name: fullName,
+              shortName,
+              date: dates[3 + i] || "Sin fecha"
+            });
+          }
+
+          const newStudents = [];
+          for (let r = 2; r < lines.length; r++) {
+            const cols = parseCSVLine(lines[r]);
+            if (cols.length < 4) continue;
+            const scores = [];
+            for (let i = 0; i < actCount; i++) {
+              const raw = cols[3 + i];
+              scores.push(raw === "" || raw === undefined ? null : Number(raw));
+            }
+            const exact = Number(cols[cols.length - 1]) || 0;
+            newStudents.push({
+              id: r - 1,
+              lastName: cols[0] || "",
+              firstName: cols[1] || "",
+              email: cols[2] || "",
+              scores,
+              total70: Math.round(exact),
+              total70Exact: exact
+            });
+          }
+
+          state.activities = newActivities;
+          state.students = newStudents;
+          state.filters = { search: "", tier: "all", activityMissing: "all" };
+          document.getElementById("filter-search").value = "";
+          document.getElementById("filter-tier").value = "all";
+          document.getElementById("header-subtitle").textContent = `${newStudents.length} alumnos · ${newActivities.length} actividades (CSV cargado) · Solo lectura`;
+          populateActivityFilter();
+          renderAll();
+          showToast(`CSV cargado correctamente (${newStudents.length} alumnos).`, "success");
+        } catch (err) {
+          showToast(err.message || "Error al leer el archivo CSV.", "error");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function exportFilteredCSV() {
+      const filtered = getFilteredStudents();
+      const headerRow = ["Apellido", "Nombre", "Correo", ...state.activities.map(a => `"${a.name.replace(/"/g, '""')}"`), "TOTAL SOBRE 70"].join(",");
+      const dateRow = ["Fecha", "", "", ...state.activities.map(a => a.date), ""].join(",");
+      const dataRows = filtered.map(s => {
+        const sc = s.scores.map(v => v === null ? "" : v);
+        return [`"${s.lastName}"`, `"${s.firstName}"`, s.email, ...sc, s.total70].join(",");
+      });
+      const csvContent = [headerRow, dateRow, ...dataRows].join("\n");
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "calificaciones_filtradas.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Exportados ${filtered.length} registros a CSV.`, "success");
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      populateActivityFilter();
+      renderAll();
+
+      document.getElementById("filter-search").addEventListener("input", (e) => {
+        state.filters.search = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("filter-tier").addEventListener("change", (e) => {
+        state.filters.tier = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("filter-activity").addEventListener("change", (e) => {
+        state.filters.activityMissing = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("btn-reset-filters").addEventListener("click", () => {
+        state.filters = { search: "", tier: "all", activityMissing: "all" };
+        document.getElementById("filter-search").value = "";
+        document.getElementById("filter-tier").value = "all";
+        document.getElementById("filter-activity").value = "all";
+        state.sort = { key: "name", dir: "asc" };
+        renderAll();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          state.activeTab = tab;
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            const active = b.dataset.tab === tab;
+            b.classList.toggle("border-indigo-600", active);
+            b.classList.toggle("text-indigo-600", active);
+            b.classList.toggle("border-transparent", !active);
+            b.classList.toggle("text-slate-500", !active);
+          });
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+          document.getElementById(`panel-${tab}`).classList.remove("hidden");
+        });
+      });
+
+      document.getElementById("matrix-thead-row").addEventListener("click", (e) => {
+        const th = e.target.closest("th[data-sort]");
+        if (!th) return;
+        const key = th.dataset.sort === "name" || th.dataset.sort === "total70" ? th.dataset.sort : Number(th.dataset.sort);
+        if (state.sort.key === key) {
+          state.sort.dir = state.sort.dir === "asc" ? "desc" : "asc";
+        } else {
+          state.sort.key = key;
+          state.sort.dir = key === "name" ? "asc" : "desc";
+        }
+        renderMatrixTable(getFilteredStudents());
+      });
+
+      document.getElementById("matrix-tbody").addEventListener("click", (e) => {
+        const tr = e.target.closest("tr[data-student-id]");
+        if (tr) openStudentModal(Number(tr.dataset.studentId));
+      });
+
+      document.getElementById("cards-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-student-id]");
+        if (btn) openStudentModal(Number(btn.dataset.studentId));
+      });
+
+      document.getElementById("btn-close-modal").addEventListener("click", closeStudentModal);
+      document.getElementById("student-modal").addEventListener("click", (e) => {
+        if (e.target.id === "student-modal") closeStudentModal();
+      });
+
+      document.getElementById("csv-upload").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleCSVUpload(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", exportFilteredCSV);
+
+      document.getElementById("btn-download-html").addEventListener("click", () => {
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "index.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("Descargando index.html...", "success");
+      });
+    });
+  </script>
+</body>
+</html>
